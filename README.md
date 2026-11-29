@@ -593,7 +593,7 @@ address. The five packages describe where the *server* runs, not who may connect
 5. Fallback: `启动-TenSaint73OS-Windows.bat` keeps a visible console.
 
 The package bundles `runtime\node.exe`; Node.js does not need to be installed.
-The service listens on `127.0.0.1:7373` only.
+The service listens on `127.0.0.1:7373` only (by default; if that port is busy it moves to the next free one and prints the address).
 
 ### 6.2 Linux (x64 / arm64)
 
@@ -859,7 +859,7 @@ files, so these values do not constrain a member's own space.
 | Request body | 50 MB | The connection is destroyed before routing; no partial file is written |
 | Single upload | About 37 MB of raw file | Base64 expands by 4/3 inside the JSON body |
 | Bind address | `127.0.0.1` by default | `TS_BIND=0.0.0.0` widens it; traffic is then plain HTTP |
-| Port | 7373 by default | `TS_PORT` overrides it; the process stops if the port is already taken |
+| Port | 7373 by default | `TS_PORT` sets the starting port; if it is taken the server moves to the next free port (+1…+20) and prints the address. A second start that finds this system already running only opens it and exits. |
 | Runtime | Node.js 18 or newer | The bundles ship Node.js 24.18.0 where the platform allows it |
 | Quick Tunnel | One hostname per running `cloudflared` process | A restart allocates a different hostname; there is no SLA |
 | Tunnel lifetime | Bound to the process | Stopping the tunnel clears the live value immediately |
@@ -1063,7 +1063,7 @@ expose port 7373 directly: plain HTTP would send passwords in the clear.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `TS_PORT` | `7373` | HTTP port. |
+| `TS_PORT` | `7373` | Starting HTTP port; occupied ports are skipped automatically. |
 | `TS_BIND` | `127.0.0.1` | Listen address. Changing to `0.0.0.0` exposes plaintext HTTP to the LAN. |
 | `TS_TRUST_PROXY` | auto | `1` trusts `X-Forwarded-For`; auto-on only for loopback binds. |
 | `TS_CLOUDFLARED` | — | Explicit path to a `cloudflared` binary used by the owner-only in-app switch. |

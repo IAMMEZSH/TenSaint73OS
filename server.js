@@ -1672,19 +1672,62 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') {
-    console.log(`[!] 端口 ${config.port} 已被占用 — 系统可能已在运行, 直接打开浏览器访问即可。`);
-    if (process.env.LAUNCH_OPEN === '1') openBrowser(`http://localhost:${config.port}`);
-    setTimeout(() => process.exit(0), 1500);
-  } else {
-    console.error(e);
-  }
-});
+const BASE_PORT = config.port;
+let bindFailures = 0;
+
+function isOurInstance(port, done) {
+  let settled = false;
+  const finish = (value) => { if (!settled) { settled = true; done(value); } };
+  const req = http.get({ host: '127.0.0.1', port, path: '/api/visit', timeout: 700 }, (res) => {
+    const chunks = [];
+    res.on('data', (c) => chunks.push(c));
+    res.on('end', () => {
+      try {
+        const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        finish(Boolean(data && data.ok === true));
+      } catch { finish(false); }
+    });
+  });
+  req.on('timeout', () => { req.destroy(); finish(false); });
+  req.on('error', () => finish(false));
+}
 
 const LOOPBACK_ONLY = (BIND_HOST === '127.0.0.1' || BIND_HOST === '::1' || BIND_HOST === 'localhost');
 
-server.listen(config.port, BIND_HOST, () => {
+server.on('error', (e) => {
+  if (e.code !== 'EADDRINUSE') {
+    console.error(e);
+    return;
+  }
+  bindFailures += 1;
+  if (bindFailures === 1) {
+    isOurInstance(BASE_PORT, (ours) => {
+      if (ours) {
+        console.log(`[!] 端口 ${BASE_PORT} 已被本系统占用 — 已在运行, 直接打开浏览器访问即可。`);
+        if (process.env.LAUNCH_OPEN === '1') openBrowser(`http://localhost:${BASE_PORT}`);
+        setTimeout(() => process.exit(0), 1500);
+        return;
+      }
+      console.log(`[!] 端口 ${BASE_PORT} 被其它程序占用, 自动尝试 ${BASE_PORT + 1} ...`);
+      startListening(BASE_PORT + 1);
+    });
+    return;
+  }
+  if (bindFailures <= 20) {
+    console.log(`[!] 端口 ${BASE_PORT + bindFailures - 1} 被占用, 自动尝试 ${BASE_PORT + bindFailures} ...`);
+    startListening(BASE_PORT + bindFailures);
+    return;
+  }
+  console.log(`[!] 端口 ${BASE_PORT}-${BASE_PORT + 20} 均被占用, 无法启动。`);
+  process.exit(1);
+});
+
+function startListening(port) {
+  config.port = port;
+  server.listen(port, BIND_HOST);
+}
+
+function onListening() {
   console.log(`=================================================`);
   console.log(`  ${SYSTEM_NAME} v${VERSION} · 核心已上线  [全平台版]`);
   console.log(`  监听:      ${BIND_HOST}:${config.port}  ${LOOPBACK_ONLY ? '(仅本机可达, 对外必须经隧道)' : '(警告: 直连暴露, 请确认已启用 HTTPS)'}`);
@@ -1698,4 +1741,7 @@ server.listen(config.port, BIND_HOST, () => {
   if (process.env.LAUNCH_OPEN === '1') {
     setTimeout(() => openBrowser(`http://localhost:${config.port}`), 800);
   }
-});
+}
+
+server.once('listening', onListening);
+startListening(BASE_PORT);

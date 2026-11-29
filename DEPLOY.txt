@@ -37,6 +37,8 @@ key.
      sh start.sh
 4. Open in the browser:
      http://127.0.0.1:7373
+   If 7373 is taken, the server moves to the next free port (+1..+20) and
+   prints the address; use the printed one.
 
 3. Accounts
 -----------
