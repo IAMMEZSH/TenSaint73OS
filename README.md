@@ -11,7 +11,7 @@ A local-first, zero-dependency, encrypted multi-user workspace that runs on Wind
   <code>AES-256-GCM</code> · <code>scrypt</code> · <code>PER-USER VAULTS</code> · <code>PHONE 2FA</code> · <code>OWNER KEY</code> · <code>OPTIONAL CLOUDFLARE TUNNEL</code>
 </p>
 
-<p align="center"><strong>Version 1.8.0</strong> · Node.js 18+ · no npm runtime dependencies · no telemetry · no cloud account</p>
+<p align="center"><strong>Version 1.9.0</strong> · Node.js 18+ · no npm runtime dependencies · no telemetry · no cloud account</p>
 
 > **Public builds are member-only on first launch.**
 > They contain **no admin account, no real database and no keys**.
@@ -23,16 +23,16 @@ A local-first, zero-dependency, encrypted multi-user workspace that runs on Wind
 
 ## Download
 
-**Windows 10/11 (x64), one click:** [`TenSaint73OS-Windows-x64.zip`](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-Windows-x64.zip) — unzip it, then run `TenSaint73OS-Launcher.exe`.
+**Windows 10/11 (x64), one click:** [`TenSaint73OS-Windows-x64.zip`](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-Windows-x64.zip) — unzip it, then run `TenSaint73OS-Launcher.exe`.
 
 | Platform | Release artifact | GitHub | GitCode |
 |---|---|---|---|
-| Windows 10/11 (x64) | `TenSaint73OS-Windows-x64.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-Windows-x64.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-Windows-x64.zip) |
-| Linux x86_64 / arm64 | `TenSaint73OS-Linux-x64-arm64.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-Linux-x64-arm64.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-Linux-x64-arm64.zip) |
-| macOS Apple Silicon / Intel | `TenSaint73OS-macOS.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-macOS.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-macOS.zip) |
-| Android · Termux | `TenSaint73OS-Android-Termux.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-Android-Termux.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-Android-Termux.zip) |
-| iPhone / iPad · iSH | `TenSaint73OS-iPhone-iSH.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-iPhone-iSH.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.8.0/TenSaint73OS-iPhone-iSH.zip) |
-| Checksums | `SHA256SUMS.txt` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.8.0/SHA256SUMS.txt) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.8.0/SHA256SUMS.txt) |
+| Windows 10/11 (x64) | `TenSaint73OS-Windows-x64.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-Windows-x64.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-Windows-x64.zip) |
+| Linux x86_64 / arm64 | `TenSaint73OS-Linux-x64-arm64.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-Linux-x64-arm64.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-Linux-x64-arm64.zip) |
+| macOS Apple Silicon / Intel | `TenSaint73OS-macOS.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-macOS.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-macOS.zip) |
+| Android · Termux | `TenSaint73OS-Android-Termux.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-Android-Termux.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-Android-Termux.zip) |
+| iPhone / iPad · iSH | `TenSaint73OS-iPhone-iSH.zip` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-iPhone-iSH.zip) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.9.0/TenSaint73OS-iPhone-iSH.zip) |
+| Checksums | `SHA256SUMS.txt` | [Download](https://github.com/IAMMEZSH/TenSaint73OS/releases/download/v1.9.0/SHA256SUMS.txt) | [Download](https://gitcode.com/gcw_So3EkhfR/TenSaint73OS/releases/download/v1.9.0/SHA256SUMS.txt) |
 
 Both mirrors carry the same six assets with identical names and SHA-256 hashes. The public packages contain no administrator account, no real database and no keys; the owner key is imported separately (see §7.3).
 
@@ -213,11 +213,12 @@ What *is* real:
 ### Network
 
 - Loopback-only by default.
-- Admin-only, in-console Cloudflare Quick Tunnel: install, start, stop.
+- **Unique-owner-only** in-console Cloudflare Quick Tunnel: the imported
+  highest administrator re-enters the administrator password to install, start
+  or stop it. No member, guest, second admin or command-line path can start it.
 - Ephemeral HTTPS hostname allocated by Cloudflare Quick Tunnel at runtime,
-  recorded in the URL board and published on the login page while it is live.
-- Optional named tunnel configuration for a stable hostname (requires your own
-  Cloudflare account and domain).
+  recorded on the URL board and published on the login page while this process
+  is running it; otherwise the page says the tunnel is off.
 - No inbound port forwarding is required.
 
 ### Operations
@@ -237,27 +238,27 @@ What *is* real:
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/login.png?v=1.8.0" alt="Login"><br><sub><b>Login</b> — password plus optional bound-phone second factor.</sub></td>
-    <td width="50%"><img src="screenshots/admin-console.png?v=1.8.0" alt="Admin console"><br><sub><b>Admin console</b> — encrypted system database unlocked, live telemetry.</sub></td>
+    <td width="50%"><img src="screenshots/login.png?v=1.9.0" alt="Login"><br><sub><b>Login</b> — password plus optional bound-phone second factor.</sub></td>
+    <td width="50%"><img src="screenshots/admin-console.png?v=1.9.0" alt="Admin console"><br><sub><b>Admin console</b> — encrypted system database unlocked, live telemetry.</sub></td>
   </tr>
   <tr>
-    <td><img src="screenshots/database.png?v=1.8.0" alt="Global database browser"><br><sub><b>Global database</b> — the sole administrator browses the unlocked system store.</sub></td>
-    <td><img src="screenshots/grants.png?v=1.8.0" alt="Per-member grant dialog"><br><sub><b>Grant dialog</b> — per-table and per-directory read / read-write levels.</sub></td>
+    <td><img src="screenshots/database.png?v=1.9.0" alt="Global database browser"><br><sub><b>Global database</b> — the sole administrator browses the unlocked system store.</sub></td>
+    <td><img src="screenshots/grants.png?v=1.9.0" alt="Per-member grant dialog"><br><sub><b>Grant dialog</b> — per-table and per-directory read / read-write levels.</sub></td>
   </tr>
   <tr>
-    <td><img src="screenshots/shared-space.png?v=1.8.0" alt="Member shared space"><br><sub><b>Shared space</b> — a member sees only the granted tables and directories.</sub></td>
-    <td><img src="screenshots/shared-table.png?v=1.8.0" alt="Shared table opened read-write"><br><sub><b>Shared table</b> — row insert/edit/delete inside an <code>rw</code> grant; no DDL.</sub></td>
+    <td><img src="screenshots/shared-space.png?v=1.9.0" alt="Member shared space"><br><sub><b>Shared space</b> — a member sees only the granted tables and directories.</sub></td>
+    <td><img src="screenshots/shared-table.png?v=1.9.0" alt="Shared table opened read-write"><br><sub><b>Shared table</b> — row insert/edit/delete inside an <code>rw</code> grant; no DDL.</sub></td>
   </tr>
   <tr>
-    <td><img src="screenshots/shared-files.png?v=1.8.0" alt="Shared directory opened read-write"><br><sub><b>Shared directory</b> — upload, mkdir, download and delete inside the granted subtree.</sub></td>
-    <td><img src="screenshots/member-space.png?v=1.8.0" alt="Member space"><br><sub><b>Member space</b> — isolated per-user vault and workspace.</sub></td>
+    <td><img src="screenshots/shared-files.png?v=1.9.0" alt="Shared directory opened read-write"><br><sub><b>Shared directory</b> — upload, mkdir, download and delete inside the granted subtree.</sub></td>
+    <td><img src="screenshots/member-space.png?v=1.9.0" alt="Member space"><br><sub><b>Member space</b> — isolated per-user vault and workspace.</sub></td>
   </tr>
   <tr>
-    <td><img src="screenshots/member-account.png?v=1.8.0" alt="Account security"><br><sub><b>Account security</b> — role summary, password rotation and phone-binding second factor.</sub></td>
-    <td><img src="screenshots/tunnel.png?v=1.8.0" alt="Tunnel control"><br><sub><b>Tunnel control</b> — administrator-only Cloudflare tunnel opened from the console; the public URL is issued on demand.</sub></td>
+    <td><img src="screenshots/member-account.png?v=1.9.0" alt="Account security"><br><sub><b>Account security</b> — role summary, password rotation and phone-binding second factor.</sub></td>
+    <td><img src="screenshots/tunnel.png?v=1.9.0" alt="Tunnel control"><br><sub><b>Tunnel control</b> — unique-owner-only Cloudflare tunnel; the password is confirmed again and the public URL is issued on demand.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="screenshots/usage.png?v=1.8.0" alt="User statistics"><br><sub><b>User statistics</b> — registered accounts, signed-in and unauthenticated visitors, online now, 24-hour and 7-day activity, failed logins and rejected requests. Account and network metadata only; member files and tables never enter this view.</sub></td>
+    <td colspan="2"><img src="screenshots/usage.png?v=1.9.0" alt="User statistics"><br><sub><b>User statistics</b> — registered accounts, signed-in and unauthenticated visitors, online now, 24-hour and 7-day activity, failed logins and rejected requests. Account and network metadata only; member files and tables never enter this view.</sub></td>
   </tr>
 </table>
 
@@ -269,7 +270,7 @@ The request path, the trust boundary and the two inbound rules are drawn once,
 in the figure below; the sections that follow add the details.
 
 <div align="center">
-  <img src="docs/architecture.svg?v=1.8.0" alt="Request path, trust boundary, ports and data directories" width="100%">
+  <img src="docs/architecture.svg?v=1.9.0" alt="Request path, trust boundary, ports and data directories" width="100%">
 </div>
 
 ### 5.1 Trust boundary
@@ -282,8 +283,9 @@ machine that is already under an attacker's control.
 There are only two network paths into the console:
 
 1. `127.0.0.1:7373` (default), reachable only from the same machine.
-2. An outbound Cloudflare tunnel initiated by an administrator. Cloudflare
-   connects **out** to the internet; no inbound firewall port is opened.
+2. An outbound Cloudflare tunnel initiated only by the unique highest
+   administrator after password confirmation. Cloudflare connects **out** to
+   the internet; no inbound firewall port is opened.
 
 ### 5.2 Cryptography at rest
 
@@ -349,7 +351,7 @@ security key. Anyone who controls both the password and the bound SIM can log in
 ### 5.5 Per-user isolation
 
 <div align="center">
-  <img src="docs/isolation.svg?v=1.8.0" alt="Per-member isolation, the admin's 403 endpoints, path resolution and deletion" width="100%">
+  <img src="docs/isolation.svg?v=1.9.0" alt="Per-member isolation, the admin's 403 endpoints, path resolution and deletion" width="100%">
 </div>
 
 Each member gets:
@@ -388,7 +390,7 @@ software only on hardware you trust.
 ### 5.6 Data grants and the shared view
 
 <div align="center">
-  <img src="docs/grants.svg?v=1.8.0" alt="Grant model, member view, live revocation and the shared endpoint status table" width="100%">
+  <img src="docs/grants.svg?v=1.9.0" alt="Grant model, member view, live revocation and the shared endpoint status table" width="100%">
 </div>
 
 Isolation (§5.5) answers “who can see this member's data”. Grants answer the
@@ -500,7 +502,7 @@ Be explicit about the limits:
 ### 5.10 Owner key (`.tsowner`)
 
 <div align="center">
-  <img src="docs/owner-key.svg?v=1.8.0" alt="Owner-key export, the .tsowner envelope, import rules and the identity-versus-data boundary" width="100%">
+  <img src="docs/owner-key.svg?v=1.9.0" alt="Owner-key export, the .tsowner envelope, import rules and the identity-versus-data boundary" width="100%">
 </div>
 
 The owner key solves a specific problem: the public package cannot contain admin
@@ -531,7 +533,7 @@ passphrase never are.
 ## 6. Five platforms, one core
 
 <div align="center">
-  <img src="docs/platforms.svg?v=1.8.0" alt="Windows, Linux, macOS, Termux and iSH command cards with the exact launcher commands" width="100%">
+  <img src="docs/platforms.svg?v=1.9.0" alt="Windows, Linux, macOS, Termux and iSH command cards with the exact launcher commands" width="100%">
 </div>
 
 | | Windows | Linux | macOS | Android | iPhone / iPad |
@@ -844,7 +846,7 @@ files, so these values do not constrain a member's own space.
 - Connection close — a body above 50 MB is refused before routing, so nothing is
   written to disk.
 
-These are the defaults for v1.8.0. The constants live in `core/auth.js`
+These are the defaults for v1.9.0. The constants live in `core/auth.js`
 (`SESSION_TTL`), `core/userstore.js` (`MAX_*`), `core/store.js` (log and URL
 caps) and `server.js` (body cap and rate limit).
 
@@ -852,38 +854,51 @@ caps) and `server.js` (body cap and rate limit).
 
 ## 9. Public tunnel
 
-### 9.1 What it does
+### 9.1 Owner-only switch
 
-An administrator can start an outbound **Cloudflare Quick Tunnel** from the
-console (**Network Matrix → Tunnel Control**, 网络矩阵 → 隧道控制) or with `run-online.sh`. The server spawns
-`cloudflared`, which connects out to Cloudflare and prints a freshly allocated
-HTTPS hostname. No address is fixed in this manual: the value belongs to the
-running process and changes every time the tunnel restarts.
+The global tunnel is not a general administrator feature. It can be started
+only by the **unique highest administrator**: the one account created by
+importing `.tsowner` on this installation, whose identity fingerprint is written
+in `owner/OWNER.pin`. There is no command-line switch, environment variable,
+scheduled task or API key that starts it.
 
-The URL is written to the URL board and `data/tunnel.url`. It works globally:
-any device with internet can open it and reach the login page. No router port
-forwarding, public IP or DNS record is required.
+The owner signs in, opens **Network Matrix → Tunnel Control**
+(网络矩阵 → 隧道控制), and re-enters the highest-administrator password. Only
+then does the server spawn `cloudflared`. A valid session alone is not enough: a
+stolen browser session, an ordinary member, a guest, or a second administrator
+row cannot open it. If the vault ever contains more than one administrator, the
+tunnel stays closed for everyone (fail-closed).
 
-**The login page publishes the address only while the tunnel is live.** A
-read-only line under the login form shows the current tunnel URL with a copy
-button while the tunnel is running, and reads "Tunnel off · address not
-published" (隧道未开启 · 不公布地址) otherwise. It is rendered from
-`GET /api/access`, which returns the already-generated value (`tunnelState`,
-`data/public_url.txt`, `data/tunnel.url`, or `TS_PUBLIC_URL`) only after
-confirming the tunnel is online: an in-console tunnel is known from its process,
-and a tunnel started by `run-online.sh` is confirmed with one lightweight probe,
-cached for 60 seconds. An address left on disk by an earlier run is not
-published. The tunnel mechanism itself is unchanged: the URL is still created by
-`cloudflared`, still random, and still expires when the tunnel stops.
-`GET /api/access` contains no account, file or database information.
+Once running, `cloudflared` connects out to Cloudflare and prints a freshly
+allocated HTTPS hostname. The server keeps that hostname in memory and records
+it on the URL board. It does not write `data/tunnel.url` or
+`data/public_url.txt`, and it ignores both files plus `TS_PUBLIC_URL`; an old or
+foreign address cannot be presented as the official tunnel. No address is fixed
+in this manual: the value belongs to the running process and changes every time
+the tunnel restarts. No router port forwarding, public IP or DNS record is
+required.
 
-Clearing the URL board (**清空历史**) now sticks: the last saved hostname is
-removed together with the records, so a refresh no longer imports a dead address
-back into the history. Stopping the tunnel from the console does the same, and a
-tunnel that has gone offline is never re-added automatically.
+**The login page publishes the address only while the in-process tunnel is
+live.** A read-only line under the login form shows the current URL with a copy
+button while it is running, and reads "Tunnel off · address not published"
+(隧道未开启 · 不公布地址) otherwise. It is rendered from `GET /api/access`,
+which contains no account, file or database information and returns an address
+only for the tunnel this server started for the owner. Stopping the tunnel
+clears the live value immediately.
+
+This is an application-level guarantee. A person who already controls the host
+operating system can launch their own `cloudflared` binary outside
+TenSaint73OS; no web application can prevent that. They cannot make
+TenSaint73OS publish that process as the official tunnel, because the app only
+publishes its own in-process owner tunnel. Keeping the host account, the
+`.tsowner` file and its passphrase under the owner's control is the remaining
+boundary.
+
+Clearing the URL board (**清空历史**) removes the saved hostnames, and a tunnel
+that has gone offline is never re-added automatically.
 
 <div align="center">
-  <img src="docs/tunnel-flow.svg?v=1.8.0" alt="Outbound tunnel sequence, the publishing path, run-online.sh and the named-tunnel alternative" width="100%">
+  <img src="docs/tunnel-flow.svg?v=1.9.0" alt="Owner-only tunnel sequence: password confirmation, in-process cloudflared, and the publishing path with no command-line switch" width="100%">
 </div>
 
 ### 9.2 The fine print
@@ -945,7 +960,7 @@ list or push service, so nobody can be contacted outside the software itself.
 What every old installation *can* do is remind whoever opens it:
 
 - Recent releases already contain this in-app notice. Once
-  v1.8.0 is the newest release, an old instance that still holds data shows the
+  v1.9.0 is the newest release, an old instance that still holds data shows the
   upgrade notice — with the latest version number — on its login
   page at the next page open. That covers every member and the owner of that
   instance, because the notice is rendered before login and is not tied to a
@@ -969,21 +984,19 @@ mix two UI builds.
 
 ### 9.4 In-console installation
 
-The admin console's **Install tunnel component** (安装隧道组件) button
-(`POST /api/tunnel/install`) is a
-one-click flow. It selects the matching `cloudflared` asset for the current
+The highest administrator's **Install tunnel component** (安装隧道组件) button
+(`POST /api/tunnel/install`) is a one-click flow. It is owner-only, like the
+start switch. It selects the matching `cloudflared` asset for the current
 platform (Windows, Linux, Android/Termux, iPhone/iSH, macOS), downloads it from
 Cloudflare's official release channel, and falls back to public mirrors when
 GitHub is unreachable. Large binaries are fetched with parallel range requests,
 so a single throttled connection cannot stall the install. On Windows the
 Authenticode signature is verified; every platform then runs
-`cloudflared --version` as a self-test. When installation succeeds, the console
-starts the tunnel immediately and polls until Cloudflare returns the allocated
-hostname.
+`cloudflared --version` as a self-test. Installing only prepares the binary; the
+tunnel still requires the owner's password confirmation in the same card.
 
 The server starts quick tunnels with `--protocol http2 --edge-ip-version 4`
-because many networks block UDP/QUIC. `run-online.sh` uses the same flags and
-prefers `tools/cloudflared` before any system-wide binary.
+because many networks block UDP/QUIC.
 
 If the download is blocked on your network, install cloudflared manually:
 
@@ -998,23 +1011,17 @@ desktop host and open its tunnel URL from the iPhone.
 After replacing program files, fully exit and restart the server so the browser
 loads the new `public/js/app.js`.
 
-### 9.5 Named tunnel (optional, stable URL)
+### 9.5 No command-line tunnel switch
 
-If you own a domain on Cloudflare:
+`run-online.sh`, `start.sh`, the platform launchers and every other script only
+start the local server. They do not start `cloudflared`, do not read
+`TS_PUBLIC_URL`, do not write a URL file, and cannot make the login page publish
+an address. The only path to an official tunnel is the owner's password-
+confirmed switch in the web console.
 
-```bash
-cloudflared tunnel login
-cloudflared tunnel create tensaint
-```
-
-Place the credentials in `data/tunnel.json` and a `data/tunnel.yml` with your
-hostname mapped to `http://localhost:7373`. Start with:
-
-```bash
-TS_TUNNEL_NAME=tensaint TS_PUBLIC_URL=https://your.domain ./run-online.sh
-```
-
-Do not expose port 7373 directly. Plain HTTP would send passwords in the clear.
+Directly launching `tools/cloudflared` from an OS shell is outside the
+application and outside its control. See the boundary note in §9.1. Do not
+expose port 7373 directly: plain HTTP would send passwords in the clear.
 
 ---
 
@@ -1027,9 +1034,7 @@ Do not expose port 7373 directly. Plain HTTP would send passwords in the clear.
 | `TS_PORT` | `7373` | HTTP port. |
 | `TS_BIND` | `127.0.0.1` | Listen address. Changing to `0.0.0.0` exposes plaintext HTTP to the LAN. |
 | `TS_TRUST_PROXY` | auto | `1` trusts `X-Forwarded-For`; auto-on only for loopback binds. |
-| `TS_PUBLIC_URL` | — | Optional public URL used by `run-online.sh` and shown in the console and on the login page when no tunnel file exists. |
-| `TS_TUNNEL_NAME` | — | Named Cloudflare tunnel to run. |
-| `TS_CLOUDFLARED` | — | Explicit path to a `cloudflared` binary. |
+| `TS_CLOUDFLARED` | — | Explicit path to a `cloudflared` binary used by the owner-only in-app switch. |
 | `LAUNCH_OPEN` | — | `1` opens the browser on start (used by launchers). |
 | `TS_BACKUP_PW` | — | Passphrase consumed by `backup.sh` (not stored). |
 
@@ -1063,7 +1068,7 @@ Do not expose port 7373 directly. Plain HTTP would send passwords in the clear.
 ### 11.1 Data layout
 
 <div align="center">
-  <img src="docs/data-layout.svg?v=1.8.0" alt="The data directory tree, plaintext versus sealed files, restore-as-one-set, backup commands and update survival" width="100%">
+  <img src="docs/data-layout.svg?v=1.9.0" alt="The data directory tree, plaintext versus sealed files, restore-as-one-set, backup commands and update survival" width="100%">
 </div>
 
 ```text
@@ -1079,10 +1084,7 @@ TenSaint73OS/
 │  │  └─ <sha256(username)>.db  # one encrypted DB per member
 │  ├─ files/
 │  │  └─ users/<workspace>/     # encrypted member files
-│  ├─ quarantine/                # orphaned private spaces moved aside on name reuse
-│  ├─ tunnel.yml / tunnel.json  # optional named-tunnel config
-│  ├─ tunnel.url / public_url.txt
-│  └─ tunnel.log
+│  └─ quarantine/                # orphaned private spaces moved aside on name reuse
 ├─ core/                        # crypto, auth, stores, util, AI helper
 ├─ public/                      # console UI (HTML/CSS/JS/assets)
 ├─ owner/                       # owner-key export, fingerprint and import tools
@@ -1449,8 +1451,8 @@ No. Admin lists show only bound/unbound. The number is encrypted with a
 domain-separated key and only the owner's own session can retrieve it.
 
 **Is registration open by default?**
-Yes. The admin can disable it at runtime. Do that before sharing a public tunnel
-URL with a large audience.
+Yes. The unique owner can disable it at runtime. Do that before sharing a public
+tunnel URL with a large audience.
 
 **Does the tunnel expose my data to the whole internet?**
 It exposes the **login page** at an unguessable URL. Visitors still need an
@@ -1533,6 +1535,6 @@ with or endorsed by them.
 ---
 
 <div align="center">
-  <sub>TENSAINT73OS · THE SAINT KEY PROTOCOL · V1.8.0</sub><br>
+  <sub>TENSAINT73OS · THE SAINT KEY PROTOCOL · V1.9.0</sub><br>
   <sub>LOCAL-FIRST · ENCRYPTED · ZERO-DEPENDENCY · FIVE PLATFORMS</sub>
 </div>

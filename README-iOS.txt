@@ -77,12 +77,14 @@ port 7373 to the Internet. If Windows Firewall asks, allow the private network
 only.
 When the computer shuts down or sleeps, the tunnel and page stop; data remains
 in the computer's data directory.
-Start the tunnel from the administrator console under Network Matrix -> Tunnel
-Control, or run run-online.sh (cloudflared Quick Tunnel).
-Install tunnel component also works inside iSH: it downloads the linux-386
-build, runs a self-check, starts the tunnel and displays the HTTPS hostname
-allocated by Cloudflare for this process. If iSH cannot run cloudflared, start
-the tunnel on a Windows or Linux computer instead.
+The tunnel can be started only by the unique highest administrator imported from
+.tsowner: Network Matrix -> Tunnel Control -> re-enter the administrator
+password -> Start. It cannot be started by a member, guest, second admin or any
+script, and run-online.sh only starts the local server.
+Install tunnel component also works inside iSH: it is owner-only, downloads the
+linux-386 build, runs a self-check, and prepares the binary; starting still
+requires the password confirmation. If iSH cannot run cloudflared, start the
+tunnel on a Windows or Linux computer instead.
 After replacing or upgrading program files, fully exit node in iSH and start it
 again.
 

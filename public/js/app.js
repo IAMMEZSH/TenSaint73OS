@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TenSaint73OS · 全息控制核心 v1.8.0
+   TenSaint73OS · 全息控制核心 v1.9.0
    ========================================================================== */
 'use strict';
 
@@ -528,7 +528,7 @@ function startBg() {
 
 /* ---------------- 启动画面 ---------------- */
 const BOOT_LINES = [
-  '> TENSAINT-73 // SANCTUM KEY PROTOCOL v1.8.0',
+  '> TENSAINT-73 // SANCTUM KEY PROTOCOL v1.9.0',
   '> 校验安装盐与身份库 ................ OK',
   '> 挂载 AES-256-GCM 加密矩阵 ......... OK',
   '> 初始化私有空间隔离层 ............. READY',
@@ -759,7 +759,7 @@ async function enterAdmin(st, afterLogin) {
   const sideUser = $('#side-user');
   if (sideUser) sideUser.innerHTML = `<b>${esc(S.username)}</b><span>ROOT ADMINISTRATOR</span>`;
   const ver = $('#side-ver');
-  if (ver) ver.textContent = 'OS v' + (st.version || '1.8.0') + ' · ADMIN';
+  if (ver) ver.textContent = 'OS v' + (st.version || '1.9.0') + ' · ADMIN';
   await buildSidebar();
   navigate('dashboard');
   startTicker();
@@ -1916,7 +1916,7 @@ async function renderNetwork(c) {
   let polls = 0, pollTimer = null;
   const stopPolling = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } };
   const drawTunnel = (t) => {
-    tun.innerHTML = '<div class="card-title">隧道控制 · 平台内开关</div>';
+    tun.innerHTML = '<div class="card-title">隧道控制 · 仅唯一最高管理员</div>';
     const state = t.running
       ? '<span style="color:var(--ok)">● 运行中</span>'
       : t.supported ? '<span style="color:var(--muted)">○ 未开启</span>' : '<span style="color:var(--danger)">● 组件未安装</span>';
@@ -1924,10 +1924,23 @@ async function renderNetwork(c) {
     info.style.lineHeight = '2.2';
     info.innerHTML = `
       <div><span class="k">状态</span><span class="v">${state}</span></div>
-      <div><span class="k">公网地址</span><span class="v">${t.url ? esc(t.url) : '开启后自动生成 (trycloudflare.com)'}</span></div>
+      <div><span class="k">公网地址</span><span class="v">${t.url ? esc(t.url) : '隧道未开启'}</span></div>
       <div><span class="k">组件</span><span class="v">${t.supported ? '已就绪' : '未安装'}</span></div>
+      <div><span class="k">控制权</span><span class="v">仅 ${esc(t.owner || '唯一最高管理员')} · 开启需再次确认密码</span></div>
       ${t.error ? `<div><span class="k">提示</span><span class="v" style="color:var(--danger)">${esc(t.error)}</span></div>` : ''}`;
     tun.appendChild(info);
+    let pw = null;
+    if (!t.running) {
+      pw = el('input', 'inp');
+      pw.type = 'password';
+      pw.autocomplete = 'current-password';
+      pw.placeholder = '最高管理员登录密码 (开启隧道需再次确认)';
+      pw.style.marginTop = '12px';
+      pw.style.display = 'block';
+      pw.style.width = '100%';
+      pw.style.maxWidth = '560px';
+      tun.appendChild(pw);
+    }
     const bar = el('div', 'file-toolbar');
     bar.style.marginTop = '14px';
     if (!t.supported) {
@@ -1942,8 +1955,8 @@ async function renderNetwork(c) {
         }, 1000);
         try {
           await api('POST', '/api/tunnel/install');
-          toast('隧道组件已安装 · 正在开启隧道…');
-          await startTunnelFlow();
+          toast('隧道组件已安装 · 请输入最高管理员密码后点击开启隧道');
+          await pullTunnel();
         } catch (e) {
           toast(e.message, true);
           setBtnBusy(ins, false);
@@ -1972,8 +1985,9 @@ async function renderNetwork(c) {
     } else {
       const start = el('button', 'btn btn-accent', '开启隧道');
       start.onclick = async () => {
+        if (!pw || !pw.value) return toast('请输入最高管理员登录密码确认身份', true);
         setBtnBusy(start, true, '申 请 中 ...');
-        await startTunnelFlow();
+        await startTunnelFlow(pw.value);
       };
       bar.appendChild(start);
     }
@@ -1981,11 +1995,11 @@ async function renderNetwork(c) {
     rf.onclick = () => pullTunnel();
     bar.appendChild(rf);
     tun.appendChild(bar);
-    tun.appendChild(el('div', 'card-small', '隧道只转发本机回环端口, 无需路由器端口映射; 关闭后临时地址立即失效。'));
+    tun.appendChild(el('div', 'card-small', '隧道只转发本机回环端口, 无需路由器端口映射; 关闭后临时地址立即失效。除唯一最高管理员外, 任何账号都没有开启入口。'));
   };
-  const startTunnelFlow = async () => {
+  const startTunnelFlow = async (password) => {
     try {
-      drawTunnel(await api('POST', '/api/tunnel/start'));
+      drawTunnel(await api('POST', '/api/tunnel/start', { password }));
       toast('隧道申请已发出 · 地址生成后自动显示');
       stopPolling();
       polls = 0;
@@ -2061,7 +2075,7 @@ async function renderUrls(c) {
   const card = el('div', 'card');
   card.innerHTML = '<div class="card-title">当前对外地址</div>';
   if (!d.current) {
-    card.appendChild(el('div', 'card-small', '还没有对外地址。执行 ./run-online.sh 后, 隧道网址会自动记入这里。'));
+    card.appendChild(el('div', 'card-small', '还没有对外地址。只有唯一最高管理员在「网络矩阵 → 隧道控制」再次确认密码并开启后, 本进程获得的临时地址才会显示在这里。'));
   } else {
     const row = el('div', 'url-row');
     row.innerHTML = `<div class="url-main"><div class="url-addr">${esc(d.current.url)}</div>
@@ -2226,7 +2240,7 @@ async function renderSettings(c) {
 async function renderAbout(c) {
   c.innerHTML = '';
   let st;
-  try { st = await api('GET', '/api/state'); } catch (e) { st = { version: '1.8.0' }; }
+  try { st = await api('GET', '/api/state'); } catch (e) { st = { version: '1.9.0' }; }
   const card = el('div', 'card');
   card.innerHTML = `<div style="text-align:center;padding:18px 8px">
     <div style="position:relative;width:130px;height:130px;margin:0 auto">
@@ -2235,7 +2249,7 @@ async function renderAbout(c) {
     <h2 style="margin-top:18px;letter-spacing:5px;color:var(--primary)">TENSAINT<span style="color:var(--text)">73</span>OS</h2>
     <div style="font-size:9px;color:var(--dim);letter-spacing:3px;margin-top:7px">圣钥协议 · SANCTUM KEY PROTOCOL</div>
     <div class="mono-list" style="text-align:left;margin-top:24px;line-height:2.2">
-      <div><span class="k">系统版本</span><span class="v hl">v${esc(st.version || '1.8.0')}</span></div>
+      <div><span class="k">系统版本</span><span class="v hl">v${esc(st.version || '1.9.0')}</span></div>
       <div><span class="k">数据库加密</span><span class="v">AES-256-GCM · 管理员库 / 会员库双轨</span></div>
       <div><span class="k">权限模型</span><span class="v">管理员全局 · 会员仅见自己的文件与数据表</span></div>
       <div><span class="k">文件隔离</span><span class="v">每个账号独立虚拟根目录, 接口层强制隔离</span></div>
@@ -2675,7 +2689,7 @@ async function renderAdminAccount(c) {
     <div class="node-tag">${esc(S.nodeId || 'TS73-······')}</div>
     <div style="margin-top:18px">
       <div class="identity-row"><span>角色</span><b>ROOT ADMINISTRATOR</b></div>
-      <div class="identity-row"><span>系统版本</span><b>v${esc(st.version || '1.8.0')}</b></div>
+      <div class="identity-row"><span>系统版本</span><b>v${esc(st.version || '1.9.0')}</b></div>
       <div class="identity-row"><span>全局数据库</span><b>${st.locked ? '加密锁定' : '已解锁 · AES-256-GCM'}</b></div>
       <div class="identity-row"><span>会话策略</span><b>12h 滑动过期</b></div>
     </div>`;

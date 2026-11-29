@@ -71,53 +71,37 @@ The full cross-device export/import procedure is in owner/README.txt.
 The administrator password is also the encryption key of data/system.db;
 losing it makes the system database unrecoverable.
 
-4. Networking: Cloudflare outbound tunnel
------------------------------------------
+4. Networking: owner-only Cloudflare outbound tunnel
+----------------------------------------------------
 The server binds 127.0.0.1 only; other devices on the LAN cannot connect
-directly. For external access, sign in as administrator -> Network Matrix ->
-Tunnel Control -> Start tunnel.
-On first use press Install tunnel component. If the official source is
-unreachable the installer switches to a mirror automatically, downloads large
+directly. For external access, sign in as the unique highest administrator
+(the account imported from .tsowner) -> Network Matrix -> Tunnel Control ->
+re-enter the administrator password -> Start tunnel.
+No member, guest, second admin, API key or command-line switch can start it.
+If the vault ever contains more than one admin, the tunnel stays closed for
+everyone (fail-closed).
+On first use press Install tunnel component (owner-only). If the official source
+is unreachable the installer switches to a mirror automatically, downloads large
 files in parallel segments to avoid per-connection throttling, and on Windows
-verifies the digital signature. Linux, Termux and iSH start the tunnel after a
-self-check; macOS is supported the same way.
+verifies the digital signature. Installing only prepares the binary; starting
+still requires the password confirmation.
 After replacing or upgrading program files, fully exit and restart the platform
 before the page can load the new version. Replace the whole TenSaint73OS
 directory; at minimum server.js and core/downloader.js must be updated together,
 or the service will not start.
-You can also run, in Termux:
-  cd ~/TenSaint73OS
-  ./run-online.sh
-The script acquires a wake lock, starts the cloudflared outbound tunnel and
-prints the HTTPS hostname Cloudflare allocates for this process. It is HTTPS end
-to end, needs no public IP and opens no router port.
-The first run asks you to type yes and confirm that the administrator password
-is a strong secret known only to you. Press Ctrl+C to stop; the tunnel closes
-with the process.
 
 Notes:
-  - A Quick Tunnel gets a new URL on every restart. A stable URL requires a
-    Cloudflare named tunnel.
+  - run-online.sh only starts the local server and takes a wake lock. It does
+    not start cloudflared, read TS_PUBLIC_URL or write a URL file.
+  - A Quick Tunnel gets a new URL on every restart. No named-tunnel shortcut is
+    provided by the app.
+  - The login page publishes the address only while this server's owner-started
+    tunnel is live; otherwise it says the tunnel is off.
   - Never forward port 7373 to the Internet. It is plain HTTP; passwords would
     travel in the clear.
-  - The sidebar URL board collects the current tunnel address and keeps its
-    history.
-
-Stable URL (optional, requires your own domain):
-  - Register a free Cloudflare account and create a named tunnel in Zero Trust.
-  - cloudflared tunnel login
-  - cloudflared tunnel create tensaint
-  - Put the tunnel credentials in data/tunnel.json and write data/tunnel.yml:
-      tunnel: your-tunnel-id
-      credentials-file: /data/data/com.termux/files/home/TenSaint73OS/data/tunnel.json
-      ingress:
-        - hostname: your-domain
-          service: http://localhost:7373
-        - service: http_status:404
-  - Before starting:
-      export TS_TUNNEL_NAME=tensaint
-      export TS_PUBLIC_URL=https://your-domain
-  - Then run ./run-online.sh; the address stays fixed.
+  - A person who controls the host OS can launch their own cloudflared outside
+    the app. That is outside application control and is never published by
+    TenSaint73OS as the official tunnel.
 
 5. Staying online (Android kills background apps)
 -------------------------------------------------
@@ -145,7 +129,8 @@ After a reboot, without opening Termux, verify with the phone browser at
 Then install Termux:Widget from F-Droid, long-press the home screen -> Widgets
 -> Termux:Widget -> choose TenSaint73OS.
 The widget starts local mode and opens the browser. For an external address,
-run ./run-online.sh manually first.
+the highest administrator must open the tunnel from the web console with the
+password confirmation; no script can do it.
 
 7. Backup
 ---------

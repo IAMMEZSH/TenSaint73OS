@@ -26,7 +26,7 @@ const USERDATA = path.join(DATA, 'users');
 const USER_FILES = path.join(FILES, 'users');
 const PUBLIC = path.join(ROOT, 'public');
 const SYSTEM_NAME = 'TenSaint73OS';
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 // 官方发行页 (更新提示用; 隧道地址仍由 cloudflared 随机生成, 这里不写死任何公网地址)
 const OFFICIAL_URL = 'https://github.com/IAMMEZSH/TenSaint73OS';
 const RELEASES_URL = OFFICIAL_URL + '/releases/latest';
@@ -387,6 +387,20 @@ function adminPrivateDenied(user, rel) {
 
 function isAdmin(user) { return !!user && user.role === 'admin'; }
 
+// 全球隧道只认“唯一最高管理员”: role=admin + 认证库只有这一个管理员 + 身份来自 .tsowner 导入。
+// 普通账号、会员、访客、任何第二管理员都不满足; 不具备该身份时一律 403。
+function isSupremeOwner(user) {
+  return !!user && user.role === 'admin' && auth.isSupremeOwner(user.username);
+}
+
+function requireSupremeOwner(res, user, action) {
+  if (!isSupremeOwner(user)) {
+    send(res, 403, { error: `拒绝: 全球隧道${action || '操作'}仅限唯一最高管理员 (由 .tsowner 导入的本机所有者)` });
+    return false;
+  }
+  return true;
+}
+
 // 管理员 -> 全局加密库; 普通用户 -> 自己的独立加密库
 function dbFor(user) {
   return isAdmin(user) ? store : userStoreFor(user.username);
@@ -507,17 +521,9 @@ route('GET', '/api/theme', async (req, res) => {
   send(res, 200, { theme: store.unlocked ? store.doc.settings.theme : { ...DEFAULT_THEME } });
 });
 
-// 更新提示与平台内公布的隧道地址: 只读, 不含账号/数据。隧道地址仍由 cloudflared 随机生成。
-// 这里只读出上次落盘的地址, 是否对外公布由 tunnelPublication() 按隧道是否在线决定。
-function tunnelUrlFile() {
-  for (const f of [path.join(DATA, 'public_url.txt'), path.join(DATA, 'tunnel.url')]) {
-    try {
-      const u = fs.readFileSync(f, 'utf8').split('\n')[0].trim();
-      if (/^https:\/\/\S+$/i.test(u)) return u;
-    } catch (e) { /* 还没生成 */ }
-  }
-  return String(process.env.TS_PUBLIC_URL || '').trim();
-}
+// 更新提示与平台内公布的隧道地址: 只读, 不含账号/数据。
+// 隧道地址只有一个来源: 本进程内由唯一最高管理员亲手开启的 cloudflared。
+// 不再读取 data/tunnel.url、public_url.txt 或 TS_PUBLIC_URL —— 外部脚本无法伪造"官方隧道"。
 
 // 旧版本痕迹: 只看本机是否已经有加密库/会员空间/隧道记录。
 // 它决定「要不要弹更新提示」——全新安装没有旧数据, 不打扰; 有数据的老副本才提示。
@@ -1246,7 +1252,6 @@ function listIps() {
 }
 
 async function accessUrls() {
-  await syncTunnelUrl();
   const out = [];
   const pub = await tunnelPublication();
   if (pub.url) out.push({ label: '全球访问 (隧道)', url: pub.url });
@@ -1266,9 +1271,6 @@ route('GET', '/api/network', async (req, res, user) => {
 });
 
 /* ---------------- 网址板块: 访问地址 + 历史 + 删除 ---------------- */
-// run-online.sh 申请到隧道地址后写入 data/tunnel.url, 这里按需读入并记入历史。
-// 只落 data/, 不在 PROTECTED() 覆盖范围内, 因此不会触发系统密钥轮换。
-const TUNNEL_URL_FILE = path.join(DATA, 'tunnel.url');
 const URL_HISTORY_MAX = 200;
 
 function cleanUrl(raw) {
@@ -1283,78 +1285,38 @@ function cleanUrl(raw) {
   return s;
 }
 
-// 只把在线隧道记入历史: 已失效的地址不会在下次刷新时又冒出来。
-async function syncTunnelUrl() {
-  if (!store.unlocked) return;
-  const url = tunnelUrlFile();
-  if (!url) return;
-  if ((store.doc.urls || []).some(u => u.url === url)) return;
-  if (!(await tunnelLive(url, true))) return;
-  store.addUrl({ url, name: '隧道地址', note: `由 run-online.sh 于 ${new Date().toLocaleString('zh-CN')} 自动上报`, source: '自动', current: true });
-  store.log('info', `新的对外地址已记入网址板块: ${url}`);
-}
-
-/* ---------------- 平台内隧道开关 (管理员) ---------------- */
+/* ---------------- 平台内隧道开关 (仅唯一最高管理员) ----------------
+   地址只有一个来源: 本进程内由唯一最高管理员亲手开启的 cloudflared。
+   外部脚本、环境变量或落盘文件都不能让平台把某个地址当成官方隧道公布。 */
 const TUNNEL_DIR = path.join(ROOT, 'tools');
 const tunnelState = { proc: null, running: false, url: '', startedAt: 0, error: '', exitCode: null, log: [] };
 
-// 隧道在线判定: 平台内开关直接看进程状态; 由 run-online.sh 在外部启动的隧道用一次
-// 轻量探测确认 (结果缓存 60 秒)。关闭或失效后不再把上次的随机地址对外公布。
-const tunnelProbe = { url: '', at: 0, live: false, pending: null };
-
-function probeTunnel(url) {
-  return new Promise((resolve) => {
-    let settled = false;
-    const done = (live) => {
-      if (settled) return;
-      settled = true;
-      tunnelProbe.url = url; tunnelProbe.at = Date.now(); tunnelProbe.live = live;
-      resolve(live);
-    };
-    let req;
-    try {
-      req = https.get(url.replace(/\/+$/, '') + '/api/theme', { timeout: 4000, headers: { 'User-Agent': 'TenSaint73OS' } }, (r) => {
-        r.resume();
-        done(r.statusCode >= 200 && r.statusCode < 400);
-      });
-    } catch (e) { done(false); return; }
-    req.on('timeout', () => { req.destroy(); done(false); });
-    req.on('error', () => done(false));
-  });
+// 开启隧道必须再次验证最高管理员密码。独立限速: 5 次错误锁定 5 分钟, 防止会话被接管后暴力尝试。
+const tunnelAuthFails = new Map();
+const TUNNEL_AUTH_WINDOW = 5 * 60 * 1000;
+function tunnelAuthLocked(ip) {
+  const f = tunnelAuthFails.get(ip);
+  return !!f && f.lockUntil > Date.now();
 }
-
-// wait=false 只负责发起探测, 立即返回 false, 让调用方下一轮再问。
-function tunnelLive(url, wait) {
-  if (!url) return Promise.resolve(false);
-  if (tunnelState.running && tunnelState.url === url) return Promise.resolve(true);
-  if (tunnelProbe.url === url && Date.now() - tunnelProbe.at < 60000) return Promise.resolve(tunnelProbe.live);
-  if (!tunnelProbe.pending) tunnelProbe.pending = probeTunnel(url).finally(() => { tunnelProbe.pending = null; });
-  return wait ? tunnelProbe.pending : Promise.resolve(false);
+function noteTunnelAuthFail(ip) {
+  const f = tunnelAuthFails.get(ip) || { count: 0, lockUntil: 0 };
+  f.count++;
+  if (f.count >= 5) { f.lockUntil = Date.now() + TUNNEL_AUTH_WINDOW; f.count = 0; }
+  tunnelAuthFails.set(ip, f);
 }
+function clearTunnelAuthFail(ip) { tunnelAuthFails.delete(ip); }
 
 const TUNNEL_OFF_TEXT = { url: '', state: 'off' };
 
-// 对外公布用: 未确认前返回 checking, 确认不在线返回 off, 只有在线才给出地址。
+// 对外公布用: 只有本进程内的 owner 隧道在线时才给出地址; 其余一律明确显示未开启。
 async function tunnelPublication() {
   if (tunnelState.running) return { url: tunnelState.url || '', state: tunnelState.url ? 'running' : 'starting' };
-  const url = tunnelUrlFile();
-  if (!url) return TUNNEL_OFF_TEXT;
-  if (tunnelProbe.url === url && Date.now() - tunnelProbe.at < 60000) {
-    return tunnelProbe.live ? { url, state: 'running' } : TUNNEL_OFF_TEXT;
-  }
-  tunnelLive(url, false);
-  return { url: '', state: 'checking' };
+  return TUNNEL_OFF_TEXT;
 }
 
-// 删除/清空历史或关闭隧道时, 连同上次落盘的地址一起忘掉, 避免刷新后又出现。
-function forgetTunnelUrl(url) {
-  for (const f of [TUNNEL_URL_FILE, path.join(DATA, 'public_url.txt')]) {
-    try {
-      const cur = fs.readFileSync(f, 'utf8').split('\n')[0].trim();
-      if (cur && (!url || cur === url)) fs.unlinkSync(f);
-    } catch (e) { /* 没有这个文件 */ }
-  }
-  tunnelProbe.url = ''; tunnelProbe.at = 0; tunnelProbe.live = false;
+// 关闭隧道或清空历史时, 连同内存中的对外地址一起忘掉, 避免刷新后又出现。
+function forgetTunnelUrl() {
+  tunnelState.url = '';
 }
 
 function cloudflaredName() { return process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared'; }
@@ -1379,9 +1341,13 @@ function findCloudflared() {
 
 function tunnelStatus() {
   const bin = findCloudflared();
+  const owner = auth.ownerAccount();
   return {
     supported: !!bin,
     binary: bin,
+    ownerOnly: true,
+    owner: owner ? owner.username : null,
+    passwordRequired: true,
     running: tunnelState.running,
     url: tunnelState.url,
     startedAt: tunnelState.startedAt || null,
@@ -1415,8 +1381,6 @@ function startTunnel() {
     if (m && !urlSeen) {
       urlSeen = true;
       tunnelState.url = m[0];
-      try { fs.writeFileSync(TUNNEL_URL_FILE, tunnelState.url + '\n'); } catch (e) { /* 忽略 */ }
-      try { fs.writeFileSync(path.join(DATA, 'public_url.txt'), tunnelState.url + '\n'); } catch (e) { /* 忽略 */ }
       if (store.unlocked) {
         try {
           if (!(store.doc.urls || []).some(u => u.url === tunnelState.url)) {
@@ -1473,18 +1437,35 @@ function cloudflaredAsset() {
   }[key] || null;
 }
 
-route('GET', '/api/tunnel/status', async (req, res) => {
+// 隧道状态只对唯一最高管理员开放。普通会员、访客、其它任何账号都看不到、也开不了。
+route('GET', '/api/tunnel/status', async (req, res, user) => {
+  if (!requireSupremeOwner(res, user, '状态查看')) return;
   if (!requireFeature(res, 'network')) return;
   send(res, 200, tunnelStatus());
 });
 
-route('POST', '/api/tunnel/start', async (req, res) => {
+// 双重闸门:
+//   1) 身份必须是 .tsowner 导入的唯一最高管理员 (role=admin + 唯一 + createdBy=owner);
+//   2) 必须再次输入该最高管理员的登录密码, 证明是本人, 而不是只在别人的浏览器里拿到了会话。
+// 任何普通账号、会员、访客、第二管理员、错误密码都在这里被 403 拒绝。
+route('POST', '/api/tunnel/start', async (req, res, user) => {
+  if (!requireSupremeOwner(res, user, '开启')) return;
   if (!requireFeature(res, 'network')) return;
+  const ip = clientIp(req);
+  if (tunnelAuthLocked(ip)) return send(res, 429, { error: '隧道开启验证失败次数过多, 请 5 分钟后再试' });
+  const { password } = await readBody(req);
+  if (!password || !auth.verify(user.username, String(password))) {
+    noteTunnelAuthFail(ip);
+    return send(res, 403, { error: '最高管理员密码确认失败: 全球隧道只有唯一最高管理员本人可以开启' });
+  }
+  clearTunnelAuthFail(ip);
   try { startTunnel(); send(res, 200, tunnelStatus()); }
   catch (e) { send(res, 400, { error: e.message }); }
 });
 
-route('POST', '/api/tunnel/stop', async (req, res) => {
+// 紧急停止同样只允许唯一最高管理员; 不需要密码, 保证本人随时能立刻断开公网。
+route('POST', '/api/tunnel/stop', async (req, res, user) => {
+  if (!requireSupremeOwner(res, user, '关闭')) return;
   if (!requireFeature(res, 'network')) return;
   stopTunnel();
   send(res, 200, tunnelStatus());
@@ -1497,7 +1478,8 @@ const CLOUDFLARED_MIRRORS = [
   (u) => 'https://ghproxy.net/' + u,
 ];
 
-route('POST', '/api/tunnel/install', async (req, res) => {
+route('POST', '/api/tunnel/install', async (req, res, user) => {
+  if (!requireSupremeOwner(res, user, '组件安装')) return;
   if (!requireFeature(res, 'network')) return;
   const asset = cloudflaredAsset();
   if (!asset) {
@@ -1658,6 +1640,10 @@ async function handleApi(req, res, pathname) {
   }
   // 心跳仅证明令牌仍在使用, 跳过角色与数据库锁检查, 保证在线状态一个不漏
   if (pathname === '/api/ping') return r.handlers[0](req, res, user);
+  // 全球隧道是最高管理员的专属能力: 非唯一所有者连状态都不能读, 更不可能开启。
+  if (pathname.startsWith('/api/tunnel/') && !isSupremeOwner(user)) {
+    return send(res, 403, { error: '拒绝: 全球隧道仅限由 .tsowner 导入的唯一最高管理员' });
+  }
   if (SHARED_ROUTES.has(pathname)) {
     // 共享视图只服务受限用户: 管理员读自己的全局库, 但同样进不了会员私有子树
     if (isAdmin(user)) return send(res, 403, { error: '共享视图面向受限用户; 最高权限账号请直接使用管理面板' });
@@ -1703,7 +1689,7 @@ server.listen(config.port, BIND_HOST, () => {
   console.log(`  ${SYSTEM_NAME} v${VERSION} · 核心已上线  [全平台版]`);
   console.log(`  监听:      ${BIND_HOST}:${config.port}  ${LOOPBACK_ONLY ? '(仅本机可达, 对外必须经隧道)' : '(警告: 直连暴露, 请确认已启用 HTTPS)'}`);
   console.log(`  本机访问:  http://localhost:${config.port}`);
-  if (process.env.TS_PUBLIC_URL) console.log(`  对外地址:  ${process.env.TS_PUBLIC_URL}`);
+  console.log(`  全球隧道:  未开启 · 仅唯一最高管理员在网页内确认密码后可开`);
   if (!LOOPBACK_ONLY) for (const i of listIps()) console.log(`  局域网:    http://${i.address}:${config.port}  [${i.name}]`);
   console.log(`  转发头信任: ${TRUST_PROXY ? '是 (源站仅回环, X-Forwarded-For 取自隧道)' : '否 (使用直连 IP 做限速)'}`);
   console.log(`  系统密钥:  ${systemKey.slice(0, 16)}... (${manifestStatus === 'OK' ? '稳定' : '检测到文件变动, 已自动轮换'})`);

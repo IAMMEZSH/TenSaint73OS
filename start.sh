@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # TenSaint73OS · 本机启动 (安卓 Termux)
-# 只监听 127.0.0.1, 外部无法直连。要对外服务请用 ./run-online.sh
+# 只监听 127.0.0.1, 外部无法直连。全球隧道只能由唯一最高管理员在网页内开启 (需再次确认密码)。
 set -e
 cd "$(dirname "$0")"
 

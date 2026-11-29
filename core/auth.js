@@ -506,6 +506,22 @@ class Auth {
     return u ? { username: u.username, role: u.role, createdAt: u.createdAt, phoneBound: !!u.phone } : null;
   }
 
+  // 唯一最高管理员: 认证库内必须恰好只有一个 admin, 且该身份来自 .tsowner 导入。
+  // 旧版本升级的单一管理员由 migrateUsage() 补记为 createdBy='owner'。
+  // 只要出现第二个管理员, 这里就返回 null —— 全球隧道对所有人保持关闭, 失败关闭。
+  ownerAccount() {
+    const admins = this.users.filter(u => u.role === 'admin');
+    if (admins.length !== 1) return null;
+    const u = admins[0];
+    if (u.createdBy !== 'owner') return null;
+    return { username: u.username, createdAt: u.createdAt || null };
+  }
+
+  isSupremeOwner(username) {
+    const owner = this.ownerAccount();
+    return !!owner && owner.username === username;
+  }
+
   removeUser(username) {
     const i = this.users.findIndex(u => u.username === username);
     if (i < 0) throw new Error('用户不存在');

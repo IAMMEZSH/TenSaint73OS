@@ -1,4 +1,4 @@
-TenSaint73OS · The Saint Key Protocol · v1.8.0
+TenSaint73OS · The Saint Key Protocol · v1.9.0
 ============================================================
 
 A zero-dependency, fully local encrypted private space:
@@ -6,8 +6,10 @@ A zero-dependency, fully local encrypted private space:
   - Files and databases are AES-256-GCM sealed before they reach disk.
   - The server binds 127.0.0.1 only; LAN and Internet clients cannot connect
     directly.
-  - For public access an administrator starts the outbound cloudflared tunnel
-    under Network Matrix -> Tunnel Control.
+  - For public access only the unique highest administrator imported from
+    .tsowner can start the outbound cloudflared tunnel: Network Matrix ->
+    Tunnel Control -> re-enter the administrator password. No other account,
+    second admin, API key or script can start it.
 
 Platform launch commands are listed in the package's Start Here file:
 Windows uses TenSaint73OS-Launcher.exe; Linux and macOS use their bundled
@@ -112,26 +114,30 @@ nothing is synchronized automatically.
   data.
 
 
-4. Public access (administrator only)
+4. Public access (unique highest administrator only)
 ------------------------------------------------------------
 - Local address: http://127.0.0.1:7373
-- Remote: sign in as administrator -> Network Matrix -> Tunnel Control ->
-  Start tunnel.
-  On first use press Install tunnel component once. If the official source is
-  unreachable the installer switches to a mirror automatically, downloads large
-  files in parallel segments to avoid per-connection throttling, and on Windows
-  verifies the Cloudflare digital signature. After a self-check it starts the
-  tunnel and displays the address.
+- Remote: sign in as the unique highest administrator (the account imported
+  from .tsowner) -> Network Matrix -> Tunnel Control -> re-enter the
+  administrator password -> Start tunnel.
+  No member, guest, second admin, API key or command-line switch can start it.
+  If the vault contains more than one admin, the tunnel stays closed for all.
+  On first use press Install tunnel component once (owner-only). If the official
+  source is unreachable the installer switches to a mirror automatically,
+  downloads large files in parallel segments to avoid per-connection throttling,
+  and on Windows verifies the Cloudflare digital signature. Installing only
+  prepares the binary; starting still requires the password confirmation.
   Windows, Linux, Android (Termux), iPhone (iSH) and macOS are supported.
   The tunnel obtains a fresh HTTPS hostname from Cloudflare at runtime and
   publishes it in the platform URL board. Closing the tunnel invalidates that
   hostname immediately; no fixed address is shipped in this package.
-  The login page shows the address only while the tunnel is running, and says
-  "tunnel off, address not published" otherwise, so an address left over from an
-  earlier run is never displayed. Clearing the URL board also deletes the saved
-  hostname: a refresh does not bring a dead address back.
-- You can also run ./run-online.sh for a command-line tunnel (fixed HTTP/2 +
-  IPv4).
+  The login page shows the address only while this server's owner-started
+  tunnel is running, and says "tunnel off, address not published" otherwise.
+  It ignores data/tunnel.url, data/public_url.txt and TS_PUBLIC_URL, so an old
+  or foreign address is never displayed.
+- run-online.sh only starts the local server. It does not open a tunnel.
+- A person with host OS access can run their own cloudflared outside the app;
+  that is outside application control and is not published by TenSaint73OS.
 - After replacing or upgrading program files, fully exit and restart the
   platform before the page can load the new version.
 - Never expose port 7373 as plain HTTP through router port forwarding.
@@ -158,7 +164,7 @@ nothing is synchronized automatically.
     docs/              documentation figures
     screenshots/       console screenshots
     start.sh           Termux / Linux launcher
-    run-online.sh      command-line tunnel launcher
+    run-online.sh      server launcher (does not start a tunnel)
     backup.sh          backup helper
     README.md          complete English manual
     README.txt         this quick start
@@ -193,7 +199,7 @@ nothing is synchronized automatically.
   https://gitcode.com/gcw_So3EkhfR/TenSaint73OS
 - Old-version users are reminded in the only channel this project has: the
   login page of the instance they already use. Recent builds (including
-  v1.8.0) show the notice with the latest version number before login, for
+  v1.9.0) show the notice with the latest version number before login, for
   owners and members alike, as soon as a newer release is published. There is
   no email list, phone list or push service, and an instance
   that is never opened again cannot be reached; owners should also read the
